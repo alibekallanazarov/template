@@ -36,7 +36,7 @@
 
 - `test` импортируй из `~/mocks/test-extend`, а не из `vitest`: его фикстура запускает MSW.
 - Рендери через `render` из `vitest-browser-react` (асинхронный, нужен `await`), ищи элементы локаторами `screen.getBy*` (предпочтительно `getByRole`) и проверяй их через `await expect.element(...)` — эта проверка сама повторяется, пока условие не выполнится.
-- Действия выполняй методами локатора (`click`, `fill`) или через `userEvent` из `vitest/browser`, а не через `@testing-library/user-event`. Для интерактивных элементов проверяй и работу с клавиатуры (`userEvent.tab`, `userEvent.keyboard`) и фокус.
+- Действия выполняй методами локатора (`click`, `fill`) или через `userEvent` из `vitest/browser`, а не через `@testing-library/user-event`. Для интерактивных элементов проверяй и работу с клавиатуры (`userEvent.keyboard`, `userEvent.tab`) и фокус.
 - Хук тестируй через небольшой тестовый компонент и `render`, а не через `renderHook`.
 - Компоненты рендерятся в `StrictMode`: в тестах React, как и в разработке, вызывает эффекты дважды.
 - В Vitest 5 текст сравнивается точно: `getByText('Save')` не найдёт «Save changes», `toHaveTextContent` требует полного совпадения и не принимает RegExp. Для части текста — `getByText('Save', { exact: false })` и `toMatchTextContent`.

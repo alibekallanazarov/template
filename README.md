@@ -12,6 +12,7 @@
 - **Данные:** axios, TanStack Query
 - **Тесты:** MSW, Vitest (unit в Node.js и browser-тесты в Chromium)
 - **Качество кода:** commitlint, ESLint, husky, lint-staged, Prettier, Steiger (проверка FSD)
+- **CI/CD:** GitHub Actions, GitLab CI
 
 ## Требования
 
