@@ -7,13 +7,13 @@
 
 ## Стек
 
-- **Сборка:** [Vite](https://vite.dev/), [TypeScript](https://www.typescriptlang.org/)
+- **Сборка:** [TypeScript](https://www.typescriptlang.org/), [Vite](https://vite.dev/)
 - **UI:** [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/)
 - **Маршрутизация:** [TanStack Router](https://tanstack.com/router) (файловые маршруты)
-- **Данные:** [TanStack Query](https://tanstack.com/query), [axios](https://axios-http.com/)
-- **Тесты:** [Vitest](https://vitest.dev/) (unit в Node.js и browser-тесты в Chromium), [MSW](https://mswjs.io/)
-- **Качество кода:** ESLint, Prettier, [Steiger](https://github.com/feature-sliced/steiger) (проверка FSD),
-  commitlint, husky, lint-staged
+- **Данные:** [axios](https://axios-http.com/), [TanStack Query](https://tanstack.com/query)
+- **Тесты:** [MSW](https://mswjs.io/), [Vitest](https://vitest.dev/) (unit в Node.js и browser-тесты в Chromium)
+- **Качество кода:** commitlint, ESLint, husky, lint-staged, Prettier,
+  [Steiger](https://github.com/feature-sliced/steiger) (проверка FSD)
 
 ## Требования
 
