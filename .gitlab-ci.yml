@@ -1,5 +1,5 @@
 # Конвейер GitLab CI (https://docs.gitlab.com/ci/yaml/). Ключи упорядочены по алфавиту (yml/sort-keys
-# в eslint.config.js): порядок выполнения задают stage и needs, а не расположение заданий в файле.
+# в eslint.config.js): порядок выполнения задают needs и stage, а не расположение заданий в файле.
 # Этапы build и test — стандартные этапы GitLab, поэтому stages не объявлен.
 
 # Сборка: pnpm build проверяет типы и собирает приложение. VITE_API_URL задаётся в CI/CD-переменных проекта
