@@ -11,7 +11,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y'
 import perfectionist from 'eslint-plugin-perfectionist'
 import reactDom from 'eslint-plugin-react-dom'
 import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
+import { reactRefresh } from 'eslint-plugin-react-refresh'
 import reactX from 'eslint-plugin-react-x'
 import sonarjs from 'eslint-plugin-sonarjs'
 import yml from 'eslint-plugin-yml'
@@ -109,7 +109,8 @@ export default defineConfig([
       // Проверяем хуки React и зависимости эффектов.
       reactHooks.configs.flat.recommended,
       // Ограничиваем экспорты компонентов для корректной работы Fast Refresh в Vite.
-      reactRefresh.configs.vite,
+      // Именованный импорт и вызов configs.vite() — как в README плагина.
+      reactRefresh.configs.vite(),
       // Дополнение: проверяем React-компоненты с учётом TypeScript и информации о типах.
       reactX.configs['recommended-type-checked'],
       // Дополнение: проверяем работу с DOM в React.
@@ -128,6 +129,21 @@ export default defineConfig([
         // Дополнение: ищем tsconfig относительно этой конфигурации, независимо от текущего каталога.
         tsconfigRootDir: import.meta.dirname,
       },
+    },
+    // Дополнение: recommended react-x включает копии правил react-hooks, и одна ошибка выдавалась дважды.
+    // Копии выключаем в react-x, а не в react-hooks (пресет disable-conflict-eslint-plugin-react-hooks):
+    // recommended react-hooks шире (globals, immutability, refs). Исключения — purity и set-state-in-effect:
+    // react-x находит больше (crypto.randomUUID() и new Date() в рендере, setState во вложенной функции эффекта).
+    rules: {
+      'react-hooks/purity': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+      'react-x/error-boundaries': 'off',
+      'react-x/exhaustive-deps': 'off',
+      'react-x/rules-of-hooks': 'off',
+      'react-x/set-state-in-render': 'off',
+      'react-x/static-components': 'off',
+      'react-x/unsupported-syntax': 'off',
+      'react-x/use-memo': 'off',
     },
   },
   {
@@ -201,7 +217,13 @@ export default defineConfig([
     // Дополнение: проверяем JSON по рекомендованным правилам строгого JSON, в том числе без комментариев:
     // package.json и tsr.config.json читаются как строгий JSON.
     extends: [jsonc.configs['recommended-with-json']],
-    files: ['**/*.json', '**/*.jsonc'],
+    files: ['**/*.json'],
+    ignores: ['**/tsconfig*.json', '.vscode/*.json'],
+  },
+  {
+    // Дополнение: tsconfig и настройки VS Code читаются как JSONC: в нём разрешены комментарии и завершающие запятые.
+    extends: [jsonc.configs['recommended-with-jsonc']],
+    files: ['**/*.jsonc', '**/tsconfig*.json', '.vscode/*.json'],
   },
   {
     // Дополнение: в JSON5 разрешаем его синтаксис (комментарии, Infinity, шестнадцатеричные числа и т. п.).
@@ -210,13 +232,6 @@ export default defineConfig([
   },
   // Дополнение: проверяем YAML по рекомендованным правилам.
   yml.configs.recommended,
-  {
-    // Дополнение: tsconfig и настройки VS Code читаются как JSONC, комментарии в них разрешены.
-    files: ['**/*.jsonc', '**/tsconfig*.json', '.vscode/*.json'],
-    rules: {
-      'jsonc/no-comments': 'off',
-    },
-  },
   {
     // Дополнение: Perfectionist не проверяет JSON, поэтому порядок ключей и значений массивов в JSON проверяем здесь.
     files: ['**/*.json', '**/*.json5', '**/*.jsonc'],
