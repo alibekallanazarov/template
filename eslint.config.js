@@ -45,6 +45,25 @@ export default defineConfig([
       globals: globals.node,
     },
   },
+  {
+    // Дополнение: правила ядра ESLint для единого стиля JS и TS, которых нет в recommended-пресетах. С Prettier они
+    // не конфликтуют: eslint-config-prettier их не отключает.
+    files: ['**/*.{cjs,js,mjs,ts,tsx}'],
+    rules: {
+      // Дополнение: тело стрелочной функции из одного return пишется выражением: () => value.
+      'arrow-body-style': 'error',
+      // Дополнение: строгое сравнение (=== и !==): нестрогое неявно приводит типы.
+      eqeqeq: 'error',
+      // Дополнение: ключ из литерала пишется без квадратных скобок: { a: 1 }, а не { ['a']: 1 }.
+      'no-useless-computed-key': 'error',
+      // Дополнение: сокращённая запись свойств и методов объекта: { value }, а не { value: value }.
+      'object-shorthand': 'error',
+      // Дополнение: колбэки — стрелочные функции, а не function-выражения.
+      'prefer-arrow-callback': 'error',
+      // Дополнение: строки с подстановками — шаблонные литералы, а не конкатенация через +.
+      'prefer-template': 'error',
+    },
+  },
   // Дополнение: Perfectionist сортирует поддерживаемые конструкции в естественном порядке.
   perfectionist.configs['recommended-natural'],
   {
