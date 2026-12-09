@@ -291,13 +291,17 @@ export default defineConfig([
   jsonc.configs.prettier,
   yml.configs.prettier,
   {
-    // Дополнение: Prettier не переносит комментарии, строки и регулярные выражения, поэтому их длину проверяем здесь.
-    // Стоит после eslint-config-prettier, который это правило отключает.
+    // Дополнение: правила, которые eslint-config-prettier отключает, хотя с выбранными опциями они с Prettier
+    // не конфликтуют; поэтому блок стоит после него.
     files: ['**/*.{cjs,js,mjs,ts,tsx}'],
     plugins: { '@stylistic': stylistic },
     rules: {
-      // Дополнение: длина совпадает с printWidth в Prettier; URL не разбить, поэтому строки с ним не проверяем.
+      // Дополнение: Prettier не переносит комментарии, строки и регулярные выражения, поэтому их длину проверяем здесь.
+      // Длина совпадает с printWidth в Prettier; URL не разбить, поэтому строки с ним не проверяем.
       '@stylistic/max-len': ['error', { code: 120, ignoreUrls: true }],
+      // Дополнение: тело if, else и циклов всегда в фигурных скобках. Вариант по умолчанию 'all' — единственный,
+      // который не конфликтует с Prettier (README eslint-config-prettier, раздел curly).
+      curly: 'error',
     },
   },
 ])
