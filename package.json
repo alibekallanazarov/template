@@ -5,16 +5,20 @@
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.22.0",
-  "engines": {
-    "node": ">=26.0.0"
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "onFail": "error",
+      "version": "^26.0.0"
+    }
   },
   "scripts": {
     "arch:check": "steiger ./src",
     "browsers:install": "playwright install chromium",
-    "build": "pnpm types:check && vite build",
-    "check": "pnpm lint && pnpm format:check && pnpm types:check && pnpm arch:check && pnpm browsers:install && pnpm test:run",
+    "build": "pnpm run types:check && vite build",
+    "check": "pnpm run lint && pnpm run format:check && pnpm run types:check && pnpm run arch:check && pnpm run browsers:install && pnpm run test",
+    "check:fix": "pnpm run lint:fix && pnpm run format",
     "dev": "vite",
-    "fix": "pnpm lint:fix && pnpm format",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
@@ -22,10 +26,10 @@
     "prepare": "husky",
     "preview": "vite preview",
     "routes:generate": "tsr generate",
-    "test": "vitest",
+    "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:run": "vitest run",
-    "types:check": "pnpm routes:generate && tsc -b"
+    "test:watch": "vitest",
+    "types:check": "pnpm run routes:generate && tsc -b"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.0",
