@@ -67,6 +67,9 @@ jobs:
 
   # Unit- и browser-тесты. Упавшие тесты Vitest сам отмечает в pull request и сводке запуска: на GitHub Actions
   # он включает репортер github-actions (https://vitest.dev/guide/reporters#github-actions-reporter).
+  # Покрытие, в отличие от GitLab, не собираем: показ покрытия в pull request требует включить в репозитории
+  # GitHub Code Quality и загрузить отчёт действием actions/upload-code-coverage
+  # (https://docs.github.com/code-security/how-tos/maintain-quality-code/set-up-code-coverage).
   test:
     env:
       # Тесты не обращаются к настоящему API (запросы перехватывает MSW), но vite.config.ts требует переменную.
