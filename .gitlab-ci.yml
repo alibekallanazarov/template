@@ -1,24 +1,26 @@
 # Конвейер GitLab CI (https://docs.gitlab.com/ci/yaml/). Ключи упорядочены по алфавиту (yml/sort-keys
 # в eslint.config.js): порядок выполнения задают needs и stage, а не расположение заданий в файле.
-# Этапы build и test — стандартные этапы GitLab, поэтому stages не объявлен.
+# Этапы build и test — стандартные этапы GitLab, поэтому stages не объявлен. Задания этапа test не ждут
+# сборку (needs: []) и выполняются параллельно с ней.
 
-# Сборка: pnpm build проверяет типы и собирает приложение. VITE_API_URL задаётся в CI/CD-переменных проекта
+# Сборка: pnpm run build проверяет типы и собирает приложение. VITE_API_URL задаётся в CI/CD-переменных проекта
 # (Settings → CI/CD → Variables) с областью окружения «All» (*): у задания нет environment, и переменные
 # с другой областью ему недоступны. Без переменной vite.config.ts останавливает сборку.
 build:
+  # Собранное приложение — артефакт задания на неделю.
   artifacts:
     expire_in: 1 week
     paths:
       - dist
   script:
-    - pnpm build
+    - pnpm run build
   stage: build
 
 # Сообщения коммитов merge request (https://commitlint.js.org/guides/ci-setup.html): хук commit-msg
-# обходится через git commit --no-verify, поэтому проверяем их и здесь.
+# обходится через git commit --no-verify, поэтому они проверяются и здесь.
 commitlint:
   # commitlint читает коммиты через git, а в образе pnpm его нет; образ Node.js с git — как в документации
-  # commitlint. pnpm ставим из npm; версию из packageManager в package.json он выберет сам.
+  # commitlint. pnpm ставится из npm; версию из packageManager в package.json он выберет сам.
   before_script:
     - apk add --no-cache git
     - npm install --global pnpm@12
@@ -26,23 +28,25 @@ commitlint:
     - pnpm install
   image: node:26-alpine
   needs: []
+  # Только в конвейере merge request: в нём есть базовый коммит для диапазона.
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
-    - pnpm commitlint --from "$CI_MERGE_REQUEST_DIFF_BASE_SHA" --to "$CI_COMMIT_SHA"
+    - pnpm exec commitlint --from "$CI_MERGE_REQUEST_DIFF_BASE_SHA" --to "$CI_COMMIT_SHA"
   stage: test
   variables:
     # По умолчанию GitLab клонирует только 20 последних коммитов; для больших merge request нужна вся история.
     GIT_DEPTH: 0
 
 default:
-  # Официальный образ pnpm (https://pnpm.io/continuous-integration): Node.js в нём нет, ставим его через pnpm
-  # (версия как в .nvmrc). Версию pnpm из packageManager в package.json pnpm выбирает сам.
+  # Официальный образ pnpm (https://pnpm.io/continuous-integration): Node.js в нём нет, его ставит pnpm runtime set.
+  # Версия Node.js записана здесь и обновляется вместе с .nvmrc и devEngines.runtime (AGENTS.md, «Общее»). Версию
+  # pnpm из packageManager в package.json pnpm выбирает сам.
   before_script:
     - pnpm config set store-dir .pnpm-store
     - pnpm runtime set node 26 -g
     - pnpm install
-  # Кэшируем хранилище пакетов pnpm, пока не изменится lockfile.
+  # Хранилище пакетов pnpm кешируется, пока не изменится lockfile.
   cache:
     key:
       files:
@@ -58,9 +62,9 @@ default:
 lint:
   needs: []
   script:
-    - pnpm lint
-    - pnpm format:check
-    - pnpm arch:check
+    - pnpm run lint
+    - pnpm run format:check
+    - pnpm run arch:check
   stage: test
 
 # Unit- и browser-тесты с покрытием. Отчёт JUnit показывает упавшие тесты в merge request,
@@ -76,7 +80,7 @@ test:
     # Отчёты нужны и тогда, когда тесты упали.
     when: always
   # Образ Playwright с Chromium и системными зависимостями (https://playwright.dev/docs/ci#gitlab-ci); Node.js
-  # в нём есть, pnpm ставим из npm.
+  # в нём есть, pnpm ставится из npm.
   before_script:
     - npm install --global pnpm@12
     - pnpm config set store-dir .pnpm-store
@@ -87,14 +91,14 @@ test:
   image: mcr.microsoft.com/playwright:v1.65.1-noble
   needs: []
   script:
-    - pnpm test:coverage --reporter=default --reporter=junit --coverage.reporter=text --coverage.reporter=cobertura
+    - pnpm run test:coverage --reporter=default --reporter=junit --coverage.reporter=text --coverage.reporter=cobertura
   stage: test
   variables:
     # Тесты не обращаются к настоящему API (запросы перехватывает MSW), но vite.config.ts требует переменную.
     VITE_API_URL: ''
 
 variables:
-  # Не устанавливаем Git-хуки при pnpm install в CI (https://typicode.github.io/husky/how-to.html).
+  # Git-хуки не устанавливаются при pnpm install в CI (https://typicode.github.io/husky/how-to.html).
   HUSKY: 0
 
 # Конвейер для merge request, а для ветки без открытого merge request — конвейер ветки; без дублей
