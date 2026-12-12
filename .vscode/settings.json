@@ -3,34 +3,34 @@
   "[xml]": {
     "editor.defaultFormatter": "redhat.vscode-xml"
   },
-  // Форматируем файлы через Prettier по prettier.config.js.
+  // Файлы форматируются через Prettier по prettier.config.js.
   "editor.defaultFormatter": "esbenp.prettier-vscode",
-  // Форматируем вставленный фрагмент сразу после вставки.
+  // Вставленный фрагмент форматируется сразу после вставки.
   "editor.formatOnPaste": true,
-  // Применяем форматирование при каждом сохранении файла.
+  // Файл форматируется при каждом сохранении.
   "editor.formatOnSave": true,
-  // Показываем ошибки ESLint во всех языках проекта: по умолчанию расширение не проверяет YAML.
+  // Ошибки ESLint показываются во всех языках проекта: по умолчанию расширение не проверяет YAML.
   "eslint.validate": ["javascript", "json", "jsonc", "typescript", "typescriptreact", "yaml"],
   "files.associations": {
-    // Открываем CSS в режиме Tailwind CSS (рекомендация Tailwind CSS IntelliSense): встроенная проверка CSS
+    // CSS открывается в режиме Tailwind CSS (рекомендация Tailwind CSS IntelliSense): встроенная проверка CSS
     // не знает директив Tailwind (@apply, @theme, @utility и т. п.) и помечает их как «Unknown at rule».
     "*.css": "tailwindcss",
-    // Привязываем хуки Husky без расширений к языку Shell Script для корректной подсветки синтаксиса.
+    // Хуки Husky без расширений привязаны к языку Shell Script для корректной подсветки синтаксиса.
     "commit-msg": "shellscript",
     "pre-commit": "shellscript"
   },
-  // Дерево маршрутов генерирует TanStack Router, поэтому запрещаем его ручное редактирование.
+  // Дерево маршрутов генерирует TanStack Router, поэтому ручное редактирование запрещено.
   "files.readonlyInclude": {
     "**/generatedRouteTree.ts": true
   },
-  // Не отслеживаем изменения файла, который перегенерируется при каждом изменении маршрутов.
+  // Изменения файла, который перегенерируется при каждом изменении маршрутов, не отслеживаются.
   "files.watcherExclude": {
     "**/generatedRouteTree.ts": true
   },
-  // Исключаем сгенерированный файл из результатов поиска.
+  // Сгенерированный файл исключён из результатов поиска.
   "search.exclude": {
     "**/generatedRouteTree.ts": true
   },
-  // Подсказываем классы Tailwind внутри classNames(), как tailwindFunctions в prettier.config.js сортирует их там.
+  // Подсказки классов Tailwind внутри classNames(), как tailwindFunctions в prettier.config.js сортирует их там.
   "tailwindCSS.classFunctions": ["classNames"]
 }

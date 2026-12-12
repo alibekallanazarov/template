@@ -17,7 +17,7 @@ import { queryClient } from './queryClient'
 const todos = queryOptions({ queryFn: () => ['all'], queryKey: ['todos'] })
 const todo = queryOptions({ queryFn: () => ['one'], queryKey: ['todos', 1] })
 const users = queryOptions({ queryFn: () => ['user'], queryKey: ['users'] })
-// Запрос без данных в кэше: загружается при любом staleTime.
+// Запрос без данных в кеше: загружается при любом staleTime.
 const profile = queryOptions({ queryFn: () => ['profile'], queryKey: ['profile'] })
 
 function invalidatedQueries() {
@@ -37,7 +37,7 @@ function mutate(options: MutationOptions) {
   return new MutationObserver(queryClient, options).mutate()
 }
 
-// Клиент общий для всех тестов файла: очищаем кэш и заполняем его заново, чтобы каждый тест начинал с одних данных.
+// Клиент общий для всех тестов файла: кеш очищается и заполняется заново, чтобы каждый тест начинал с одних данных.
 beforeEach(() => {
   queryClient.clear()
   queryClient.setQueryData(todos.queryKey, ['all'])
@@ -141,7 +141,7 @@ describe('invalidation after a mutation', () => {
 })
 
 test('does not refetch stale active queries when the window regains focus', async () => {
-  // Подписываем клиент на события фокуса, как это делает QueryClientProvider.
+  // Клиент подписывается на события фокуса, как это делает QueryClientProvider.
   queryClient.mount()
   onTestFinished(() => {
     queryClient.unmount()
@@ -156,7 +156,7 @@ test('does not refetch stale active queries when the window regains focus', asyn
 
   focusManager.setFocused(false)
   focusManager.setFocused(true)
-  // Клиент перезагружает запросы после фокуса асинхронно; ждём следующей макрозадачи.
+  // Клиент перезагружает запросы после фокуса асинхронно, поэтому тест ждёт следующей макрозадачи.
   await new Promise((resolve) => setTimeout(resolve))
 
   expect(queryFn).not.toHaveBeenCalled()

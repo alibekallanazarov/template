@@ -22,7 +22,7 @@ import tseslint from 'typescript-eslint'
 // Дополнение: глобальные объекты, которые есть только в браузере, а в Node.js отсутствуют (document, window и т. п.).
 const browserOnlyGlobals = Object.keys(globals.browser).filter((name) => !(name in globals.node))
 
-// Дополнение: в JSON и YAML сортируем ключи и значения массивов в естественном порядке без учёта регистра,
+// Дополнение: ключи и значения массивов в JSON и YAML сортируются в естественном порядке без учёта регистра,
 // как Perfectionist в JS/TS.
 const sortOrder = { caseSensitive: false, natural: true }
 // Дополнение: этот порядок для всех путей файла.
@@ -31,12 +31,12 @@ const sortEverywhere = { order: sortOrder, pathPattern: '.*' }
 // Основа — ESLint-конфигурация Vite React + TypeScript; ниже добавлены плагины и проверка с учётом типов.
 // Пометка «Дополнение:» означает, что этого нет в шаблоне Vite; комментарии без пометки описывают настройки из шаблона.
 export default defineConfig([
-  // Дополнение: ESLint, в отличие от Prettier, не читает .gitignore сам; исключаем те же файлы
+  // Дополнение: ESLint, в отличие от Prettier, не читает .gitignore сам, поэтому те же файлы исключены здесь
   // (в том числе dist из шаблона Vite и отчёты покрытия Vitest).
   includeIgnoreFile(path.join(import.meta.dirname, '.gitignore')),
-  // Дополнение: исключаем генерируемое дерево маршрутов и lockfile (его формат задаёт pnpm), как в .prettierignore.
+  // Дополнение: генерируемое дерево маршрутов и lockfile (его формат задаёт pnpm) исключены, как в .prettierignore.
   globalIgnores(['**/generatedRouteTree.ts', 'pnpm-lock.yaml']),
-  // Дополнение: базовые правила ESLint применяем ко всем файлам, а не только к TS, чтобы проверялись и JS-конфиги.
+  // Дополнение: базовые правила ESLint действуют для всех файлов, а не только для TS, чтобы проверялись и JS-конфиги.
   js.configs.recommended,
   {
     // Дополнение: JS-файлы в проекте — конфигурации инструментов, они выполняются в Node.js.
@@ -68,24 +68,24 @@ export default defineConfig([
   perfectionist.configs['recommended-natural'],
   {
     rules: {
-      // Дополнение: Prettier сортирует импорты и в JS, и в TS; отключаем конфликтующие правила для обоих языков.
+      // Дополнение: импорты и в JS, и в TS сортирует Prettier, поэтому конфликтующие правила выключены для обоих.
       'perfectionist/sort-imports': 'off',
-      // Дополнение: именованные импорты также сортирует Prettier.
+      // Дополнение: именованные импорты тоже сортирует Prettier.
       'perfectionist/sort-named-imports': 'off',
     },
   },
   {
     // Дополнение: ключи lint-staged выполняются по очереди в порядке объявления (см. lint-staged.config.js),
-    // поэтому их не сортируем.
+    // поэтому они не сортируются.
     files: ['lint-staged.config.js'],
     rules: {
       'perfectionist/sort-objects': 'off',
     },
   },
   {
-    // Дополнение: в конфигурациях инструментов сортируем и элементы массивов; в recommended это правило выключено.
+    // Дополнение: в конфигурациях инструментов сортируются и элементы массивов; в recommended это правило выключено.
     files: ['*.config.{js,ts}'],
-    // Дополнение: команды lint-staged выполняются по порядку, поэтому этот файл не проверяем.
+    // Дополнение: команды lint-staged выполняются по порядку, поэтому этот файл не проверяется.
     ignores: ['lint-staged.config.js'],
     rules: {
       'perfectionist/sort-arrays': [
@@ -93,8 +93,8 @@ export default defineConfig([
         {
           type: 'natural',
           useConfigurationIf: {
-            // Дополнение: проверяем только массивы, все элементы которых — литералы (например, строки).
-            // Исключаем массивы, где порядок меняет поведение: extends (следующий конфиг переопределяет
+            // Дополнение: проверяются только массивы, все элементы которых — литералы (например, строки).
+            // Исключены массивы, где порядок меняет поведение: extends (следующий конфиг переопределяет
             // предыдущий), importOrder (порядок групп импортов), plugins (порядок подключения плагинов;
             // в Prettier prettier-plugin-tailwindcss должен быть последним) и setupFiles (выполняются по порядку).
             matchesAstSelector:
@@ -109,48 +109,48 @@ export default defineConfig([
       ],
     },
   },
-  // Дополнение: проверяем доступность JSX-разметки по рекомендованным правилам jsx-a11y.
+  // Дополнение: доступность JSX-разметки проверяется по рекомендованным правилам jsx-a11y.
   jsxA11y.flatConfigs.recommended,
-  // Дополнение: ищем баги, уязвимости и запахи кода по рекомендованным правилам SonarJS.
+  // Дополнение: баги, уязвимости и запахи кода ищутся по рекомендованным правилам SonarJS.
   sonarjs.configs.recommended,
-  // Дополнение: проверяем работу с TanStack Query по строгим рекомендованным правилам: к recommended добавлено
-  // prefer-query-options (ключ и функцию запроса описываем вместе через queryOptions/infiniteQueryOptions,
-  // а ключ в getQueryData, invalidateQueries и т. п. берём из их результата, а не пишем вручную).
+  // Дополнение: работа с TanStack Query проверяется по строгим рекомендованным правилам: к recommended добавлено
+  // prefer-query-options (ключ и функция запроса описываются вместе через queryOptions/infiniteQueryOptions,
+  // а ключ в getQueryData, invalidateQueries и т. п. берётся из их результата, а не пишется вручную).
   ...pluginQuery.configs['flat/recommended-strict'],
-  // Дополнение: проверяем маршруты по рекомендованным правилам TanStack Router.
+  // Дополнение: маршруты проверяются по рекомендованным правилам TanStack Router.
   ...pluginRouter.configs['flat/recommended'],
   {
     extends: [
-      // Дополнение: вместо шаблонного recommended применяем строгие правила с учётом типов.
+      // Дополнение: вместо шаблонного recommended — строгие правила с учётом типов.
       tseslint.configs.strictTypeChecked,
-      // Дополнение: проверяем читаемость TypeScript с учётом типов.
+      // Дополнение: читаемость TypeScript проверяется с учётом типов.
       tseslint.configs.stylisticTypeChecked,
-      // Проверяем хуки React и зависимости эффектов.
+      // Проверка хуков React и зависимостей эффектов.
       reactHooks.configs.flat.recommended,
-      // Ограничиваем экспорты компонентов для корректной работы Fast Refresh в Vite.
+      // Экспорты компонентов ограничены для корректной работы Fast Refresh в Vite.
       // Именованный импорт и вызов configs.vite() — как в README плагина.
       reactRefresh.configs.vite(),
-      // Дополнение: проверяем React-компоненты с учётом TypeScript и информации о типах.
+      // Дополнение: React-компоненты проверяются с учётом TypeScript и информации о типах.
       reactX.configs['recommended-type-checked'],
-      // Дополнение: проверяем работу с DOM в React.
+      // Дополнение: проверка работы с DOM в React.
       reactDom.configs.recommended,
     ],
-    // Эти правила применяем только к файлам TypeScript и TSX.
+    // Эти правила действуют только для файлов TypeScript и TSX.
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
-      // Разрешаем глобальные объекты браузера во всех TS-файлах, включая vite.config.ts:
+      // Глобальные объекты браузера разрешены во всех TS-файлах, включая vite.config.ts:
       // правило no-undef для TypeScript отключено typescript-eslint, необъявленные имена находит tsc.
       globals: globals.browser,
       parserOptions: {
         // Дополнение: для правил с учётом типов каждый файл получает ближайший tsconfig через сервис TypeScript,
         // как в редакторе.
         projectService: true,
-        // Дополнение: ищем tsconfig относительно этой конфигурации, независимо от текущего каталога.
+        // Дополнение: tsconfig ищется относительно этой конфигурации, независимо от текущего каталога.
         tsconfigRootDir: import.meta.dirname,
       },
     },
     // Дополнение: recommended react-x включает копии правил react-hooks, и одна ошибка выдавалась дважды.
-    // Копии выключаем в react-x, а не в react-hooks (пресет disable-conflict-eslint-plugin-react-hooks):
+    // Копии выключены в react-x, а не в react-hooks (пресет disable-conflict-eslint-plugin-react-hooks):
     // recommended react-hooks шире (globals, immutability, refs). Исключения — purity и set-state-in-effect:
     // react-x находит больше (crypto.randomUUID() и new Date() в рендере, setState во вложенной функции эффекта).
     rules: {
@@ -166,17 +166,17 @@ export default defineConfig([
     },
   },
   {
-    // Дополнение: проверяем тесты по рекомендованным правилам Vitest.
+    // Дополнение: тесты проверяются по рекомендованным правилам Vitest.
     extends: [vitest.configs.recommended],
-    // Дополнение: правила для тестов применяем только к файлам тестов.
+    // Дополнение: правила для тестов действуют только для файлов тестов.
     files: ['**/*.test.{ts,tsx}'],
     // Дополнение: правила против ошибок, типичных для тестов, написанных ИИ
     // (https://vitest.dev/guide/learn/writing-tests-with-ai).
     rules: {
-      // toBeDefined проходит почти для любого результата и даёт ложную уверенность; проверяем конкретные значения.
+      // toBeDefined проходит почти для любого результата и даёт ложную уверенность; проверяется конкретное значение.
       'vitest/no-restricted-matchers': [
         'error',
-        { toBeDefined: 'Проверяй конкретное значение (toBe, toStrictEqual, toMatchObject, toBeTypeOf).' },
+        { toBeDefined: 'Нужна проверка конкретного значения (toBe, toStrictEqual, toMatchObject, toBeTypeOf).' },
       ],
       // vi.mock(import('./module')) вместо строкового пути: проверяются путь и типы,
       // переименование файла обновляет мок.
@@ -207,7 +207,7 @@ export default defineConfig([
           paths: [
             {
               importNames: ['it', 'test'],
-              message: "В browser-тестах импортируй test из '~/mocks/test-extend': он запускает MSW.",
+              message: "В browser-тестах test импортируется из '~/mocks/test-extend': он запускает MSW.",
               name: 'vitest',
             },
           ],
@@ -217,23 +217,23 @@ export default defineConfig([
   },
   {
     // Дополнение: unit-тесты выполняются в Node.js без DOM, а tsc проверяет их с типами DOM из tsconfig.app.json,
-    // поэтому обращение к браузерным объектам ловим здесь, а не падением теста при запуске.
+    // поэтому обращение к браузерным объектам ловится здесь, а не падением теста при запуске.
     files: ['**/*.test.{ts,tsx}'],
     // Дополнение: browser-тесты выполняются в Chromium, браузерные объекты им доступны.
     ignores: ['**/*.browser.test.{ts,tsx}'],
     rules: {
-      // Дополнение: запрещаем браузерные глобальные объекты; тест с DOM должен называться *.browser.test.{ts,tsx}.
+      // Дополнение: браузерные глобальные объекты запрещены; тест с DOM должен называться *.browser.test.{ts,tsx}.
       'no-restricted-globals': [
         'error',
         ...browserOnlyGlobals.map((name) => ({
-          message: 'В Node.js этого объекта нет: тест с DOM называй *.browser.test.{ts,tsx}.',
+          message: 'В Node.js этого объекта нет: тест с DOM называется *.browser.test.{ts,tsx}.',
           name,
         })),
       ],
     },
   },
   {
-    // Дополнение: проверяем JSON по рекомендованным правилам строгого JSON, в том числе без комментариев:
+    // Дополнение: JSON проверяется по рекомендованным правилам строгого JSON, в том числе без комментариев:
     // package.json и tsr.config.json читаются как строгий JSON.
     extends: [jsonc.configs['recommended-with-json']],
     files: ['**/*.json'],
@@ -245,21 +245,21 @@ export default defineConfig([
     files: ['**/*.jsonc', '**/tsconfig*.json', '.vscode/*.json'],
   },
   {
-    // Дополнение: в JSON5 разрешаем его синтаксис (комментарии, Infinity, шестнадцатеричные числа и т. п.).
+    // Дополнение: в JSON5 разрешён его синтаксис (комментарии, Infinity, шестнадцатеричные числа и т. п.).
     extends: [jsonc.configs['recommended-with-json5']],
     files: ['**/*.json5'],
   },
-  // Дополнение: проверяем YAML по рекомендованным правилам.
+  // Дополнение: YAML проверяется по рекомендованным правилам.
   yml.configs.recommended,
   {
-    // Дополнение: Perfectionist не проверяет JSON, поэтому порядок ключей и значений массивов в JSON проверяем здесь.
+    // Дополнение: Perfectionist не проверяет JSON, поэтому порядок ключей и значений массивов в JSON проверяется здесь.
     files: ['**/*.json', '**/*.json5', '**/*.jsonc'],
     rules: {
       'jsonc/sort-array-values': [
         'error',
         {
           order: sortOrder,
-          // Дополнение: не сортируем значения compilerOptions.paths: TypeScript перебирает их по порядку.
+          // Дополнение: значения compilerOptions.paths не сортируются: TypeScript перебирает их по порядку.
           pathPattern: String.raw`^(?!compilerOptions\.paths[.[])`,
         },
       ],
@@ -267,7 +267,7 @@ export default defineConfig([
     },
   },
   {
-    // Дополнение: ключи верхнего уровня package.json держим в порядке шаблона Vite (name, private, version, …),
+    // Дополнение: ключи верхнего уровня package.json — в порядке шаблона Vite (name, private, version, …),
     // вложенные (scripts, dependencies и т. д.) — по алфавиту.
     files: ['package.json'],
     rules: {
@@ -275,7 +275,7 @@ export default defineConfig([
     },
   },
   {
-    // Дополнение: compilerOptions разбиты пустыми строками на блоки, как в шаблоне Vite; сортируем внутри блока.
+    // Дополнение: compilerOptions разбиты пустыми строками на блоки, как в шаблоне Vite; сортировка — внутри блока.
     files: ['**/tsconfig*.json'],
     rules: {
       'jsonc/sort-keys': [
@@ -286,7 +286,7 @@ export default defineConfig([
     },
   },
   {
-    // Дополнение: Perfectionist не проверяет YAML, поэтому порядок ключей и элементов списков в YAML проверяем здесь.
+    // Дополнение: Perfectionist не проверяет YAML, поэтому порядок ключей и элементов списков в YAML проверяется здесь.
     files: ['**/*.yaml', '**/*.yml'],
     rules: {
       'yml/sort-keys': ['error', sortEverywhere],
@@ -294,7 +294,7 @@ export default defineConfig([
     },
   },
   {
-    // Дополнение: в .gitlab-ci.yml команды before_script и script выполняются по очереди, поэтому их не сортируем.
+    // Дополнение: в .gitlab-ci.yml команды before_script и script выполняются по очереди, поэтому они не сортируются.
     files: ['.gitlab-ci.yml'],
     rules: {
       'yml/sort-sequence-values': [
@@ -303,10 +303,10 @@ export default defineConfig([
       ],
     },
   },
-  // Дополнение: отключаем правила форматирования, которые могут конфликтовать с Prettier.
+  // Дополнение: правила форматирования, которые могут конфликтовать с Prettier, выключены.
   eslintConfigPrettier,
-  // Дополнение: eslint-config-prettier не знает правил jsonc и yml, поэтому их правила форматирования отключаем
-  // prettier-конфигами самих плагинов.
+  // Дополнение: eslint-config-prettier не знает правил jsonc и yml, поэтому их правила форматирования выключают
+  // prettier-конфиги самих плагинов.
   jsonc.configs.prettier,
   yml.configs.prettier,
   {
@@ -315,11 +315,11 @@ export default defineConfig([
     files: ['**/*.{cjs,js,mjs,ts,tsx}'],
     plugins: { '@stylistic': stylistic },
     rules: {
-      // Дополнение: Prettier не переносит комментарии, строки и регулярные выражения, поэтому их длину проверяем здесь.
-      // Длина совпадает с printWidth в Prettier; URL не разбить, поэтому строки с ним не проверяем.
+      // Дополнение: Prettier не переносит комментарии, строки и регулярные выражения, поэтому их длина проверяется
+      // здесь. Длина совпадает с printWidth в Prettier; URL не разбить, поэтому строки с ним не проверяются.
       '@stylistic/max-len': ['error', { code: 120, ignoreUrls: true }],
-      // Дополнение: тело if, else и циклов всегда в фигурных скобках. Вариант по умолчанию 'all' — единственный,
-      // который не конфликтует с Prettier (README eslint-config-prettier, раздел curly).
+      // Дополнение: тело условий и циклов всегда в фигурных скобках. Вариант по умолчанию 'all' не конфликтует
+      // с Prettier: конфликтуют только 'multi-line' и 'multi-or-nest' (README eslint-config-prettier, раздел curly).
       curly: 'error',
     },
   },

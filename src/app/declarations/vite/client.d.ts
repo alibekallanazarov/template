@@ -6,7 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_API_URL: string
 }
 
-// Запрещаем обращаться к необъявленным переменным: без этого import.meta.env.ЛЮБОЕ_ИМЯ имеет тип any.
+// Обращение к необъявленным переменным запрещено: без этого import.meta.env.ЛЮБОЕ_ИМЯ имеет тип any.
 interface ViteTypeOptions {
   strictImportMetaEnv: unknown
 }

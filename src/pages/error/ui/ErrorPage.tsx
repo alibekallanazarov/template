@@ -9,8 +9,8 @@ import { useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 export function ErrorPage({ error }: Readonly<ErrorComponentProps>) {
   const queryErrorResetBoundary = useQueryErrorResetBoundary()
 
-  // Сбрасываем ошибки запросов сразу при показе страницы, а не по кнопке: иначе useSuspenseQuery
-  // при следующем рендере, в том числе после ухода на другую страницу, снова выбросил бы ошибку из кэша.
+  // Ошибки запросов сбрасываются сразу при показе страницы, а не по кнопке: иначе useSuspenseQuery
+  // при следующем рендере, в том числе после ухода на другую страницу, снова выбросил бы ошибку из кеша.
   useEffect(() => {
     queryErrorResetBoundary.reset()
   }, [queryErrorResetBoundary])

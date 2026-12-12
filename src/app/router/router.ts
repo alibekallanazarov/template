@@ -7,7 +7,7 @@ import { queryClient } from '~/shared/api'
 import { routeTree } from './generatedRouteTree'
 
 export const router = createRouter({
-  // Тот же клиент, что в QueryClientProvider: loader и компоненты работают с одним кэшем.
+  // Тот же клиент, что в QueryClientProvider: loader и компоненты работают с одним кешем.
   context: { queryClient },
   // Страница для адресов, которым не соответствует ни один маршрут.
   defaultNotFoundComponent: NotFoundPage,
@@ -21,6 +21,6 @@ export const router = createRouter({
   // (по умолчанию 'fuzzy').
   notFoundMode: 'root',
   routeTree,
-  // Восстанавливаем позицию прокрутки при переходах назад и вперёд (по умолчанию выключено).
+  // Позиция прокрутки восстанавливается при переходах назад и вперёд (по умолчанию выключено).
   scrollRestoration: true,
 })

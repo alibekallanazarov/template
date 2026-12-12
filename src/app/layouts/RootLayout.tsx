@@ -6,8 +6,8 @@ import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 
 import { ErrorPage } from '~/pages/error'
 
-// errorComponent корневого маршрута отрисовывается вместо RootLayout целиком, поэтому оборачиваем страницу
-// ошибки в ту же обёртку: она выглядит так же, как страница 404, которая показывается внутри RootLayout.
+// errorComponent корневого маршрута отрисовывается вместо RootLayout целиком, поэтому страница ошибки обёрнута
+// в ту же обёртку: она выглядит так же, как страница 404, которая показывается внутри RootLayout.
 export function RootErrorLayout(props: Readonly<ErrorComponentProps>) {
   return (
     <RootShell>

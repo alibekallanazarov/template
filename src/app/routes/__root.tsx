@@ -5,7 +5,7 @@ import { RootErrorLayout, RootLayout } from '~/app/layouts'
 
 // Контекст роутера, доступный в beforeLoad и loader всех маршрутов; значения передаёт createRouter({ context }).
 interface RouterContext {
-  // Через него loader заранее загружает данные в кэш TanStack Query, а компонент читает их тем же запросом.
+  // Через него loader заранее загружает данные в кеш TanStack Query, а компонент читает их тем же запросом.
   queryClient: QueryClient
 }
 

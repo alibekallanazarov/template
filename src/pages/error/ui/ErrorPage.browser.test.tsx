@@ -29,7 +29,7 @@ async function fetchGreeting() {
 
 const greeting = queryOptions({ queryFn: fetchGreeting, queryKey: ['greeting'] })
 
-// Первый запрос падает, следующие успешны: так проверяем, что повтор загружает данные заново.
+// Первый запрос падает, следующие успешны: так проверяется, что повтор загружает данные заново.
 function failFirstRequest(worker: typeof browserWorker) {
   worker.use(http.get('/api/greeting', () => HttpResponse.text('Hello')))
   worker.use(http.get('/api/greeting', () => new HttpResponse(null, { status: 500 }), { once: true }))
