@@ -10,7 +10,8 @@ import { defineConfig, loadEnv } from 'vite'
 
 // https://vite.dev/config/
 // Основа — конфигурация шаблона Vite React + TypeScript (plugins: [react()]).
-// Пометка «Дополнение:» означает, что этого нет в шаблоне; комментарии без пометки описывают настройки из шаблона.
+// Пометка «Дополнение:» означает, что этого нет в шаблоне (если добавлен целый блок, пометка над ним относится
+// и к вложенным настройкам); остальные комментарии описывают настройки из шаблона.
 // Дополнение: конфигурация задана функцией, чтобы получить mode и проверить переменные окружения.
 export default defineConfig(({ mode }) => {
   // Дополнение: обязательные переменные окружения проверяются до запуска (pnpm run build, pnpm run dev, Vitest).
@@ -69,8 +70,8 @@ export default defineConfig(({ mode }) => {
       // иначе разделение маршрутов на чанки не сработает.
       // Пути маршрутов плагин берёт из tsr.config.json, общего с CLI `tsr generate` (pnpm run routes:generate).
       // JSON не поддерживает комментарии, поэтому они пояснены здесь:
-      // - routesDirectory: файловые маршруты лежат в слое app (src/app/routes), а не в src/routes по умолчанию;
-      // - generatedRouteTree: дерево маршрутов генерируется рядом с конфигурацией роутера в src/app/router.
+      // - generatedRouteTree: дерево маршрутов генерируется рядом с конфигурацией роутера в src/app/router;
+      // - routesDirectory: файловые маршруты лежат в слое app (src/app/routes), а не в src/routes по умолчанию.
       tanstackRouter({
         // Компоненты маршрутов выносятся в отдельные чанки, которые загружаются при переходе.
         autoCodeSplitting: true,
@@ -113,7 +114,7 @@ export default defineConfig(({ mode }) => {
       },
       // Перед каждым тестом моки сбрасываются до реализации, переданной в vi.fn(impl), чтобы mockReturnValue
       // из одного теста не влиял на следующие: restoreMocks касается только vi.spyOn,
-      // а clearMocks — только истории вызовов. Сбрасываются и mockReturnValue/mockImplementation,
+      // а clearMocks — только истории вызовов. Сбрасываются и mockImplementation/mockReturnValue,
       // заданные в фабрике vi.mock: там реализация передаётся в vi.fn(() => …).
       mockReset: true,
       // Два набора тестов; оба наследуют плагины, алиасы и общие настройки test из этого файла.

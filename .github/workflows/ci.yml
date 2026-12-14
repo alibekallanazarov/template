@@ -15,8 +15,9 @@ env:
 
 # Окружение заданий — по документации pnpm (https://pnpm.io/continuous-integration#github-actions): pnpm/setup
 # ставит pnpm (версию из packageManager в package.json) и Node.js (версию из devEngines.runtime там же; порядок
-# выбора версии — в https://github.com/pnpm/setup#readme), кеширует хранилище и выполняет pnpm install. В каждом задании checkout не сохраняет токен в .git/config
-# (persist-credentials: false): следующим шагам доступ к репозиторию не нужен.
+# выбора версии — в https://github.com/pnpm/setup#readme), кеширует хранилище и выполняет pnpm install.
+# В каждом задании checkout не сохраняет токен в .git/config (persist-credentials: false): следующим шагам доступ
+# к репозиторию не нужен.
 jobs:
   # Сборка: pnpm run build проверяет типы и собирает приложение. VITE_API_URL задаётся в переменных репозитория
   # (Settings → Secrets and variables → Actions → Variables).

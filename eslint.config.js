@@ -43,7 +43,8 @@ const sortOrder = { caseSensitive: false, natural: true }
 const sortEverywhere = { order: sortOrder, pathPattern: '.*' }
 
 // Основа — ESLint-конфигурация Vite React + TypeScript; ниже добавлены плагины и проверка с учётом типов.
-// Пометка «Дополнение:» означает, что этого нет в шаблоне Vite; комментарии без пометки описывают настройки из шаблона.
+// Пометка «Дополнение:» означает, что этого нет в шаблоне Vite (если добавлен целый блок, пометка над ним относится
+// и к вложенным настройкам); остальные комментарии описывают настройки из шаблона.
 export default defineConfig([
   // Дополнение: ESLint, в отличие от Prettier, не читает .gitignore сам, поэтому те же файлы исключены здесь
   // (в том числе dist из шаблона Vite и отчёты покрытия Vitest).
@@ -152,7 +153,7 @@ export default defineConfig([
   // Дополнение: баги, уязвимости и запахи кода ищутся по рекомендованным правилам SonarJS.
   sonarjs.configs.recommended,
   // Дополнение: работа с TanStack Query проверяется по строгим рекомендованным правилам: к recommended добавлено
-  // prefer-query-options (ключ и функция запроса описываются вместе через queryOptions/infiniteQueryOptions,
+  // prefer-query-options (ключ и функция запроса описываются вместе через infiniteQueryOptions/queryOptions,
   // а ключ в getQueryData, invalidateQueries и т. п. берётся из их результата, а не пишется вручную).
   ...pluginQuery.configs['flat/recommended-strict'],
   // Дополнение: маршруты проверяются по рекомендованным правилам TanStack Router.
@@ -214,7 +215,7 @@ export default defineConfig([
       // toBeDefined проходит почти для любого результата и даёт ложную уверенность; проверяется конкретное значение.
       'vitest/no-restricted-matchers': [
         'error',
-        { toBeDefined: 'Нужна проверка конкретного значения (toBe, toStrictEqual, toMatchObject, toBeTypeOf).' },
+        { toBeDefined: 'Нужна проверка конкретного значения (toBe, toBeTypeOf, toMatchObject, toStrictEqual).' },
       ],
       // vi.mock(import('./module')) вместо строкового пути: проверяются путь и типы,
       // переименование файла обновляет мок.

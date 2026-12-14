@@ -9,9 +9,10 @@
 - Код раскладывается по слоям Feature-Sliced Design (`app`, `pages`, `widgets`, `features`, `entities`, `shared`; `src/mocks` — моки для тестов, вне слоёв), импорты из других слоёв — через алиас `~/`. Архитектуру проверяет `pnpm run arch:check`.
 - `src/app/router/generatedRouteTree.ts` не правь вручную: его генерирует `pnpm run routes:generate` (входит в `pnpm run types:check`). После изменения маршрутов добавляй его в коммит, иначе pre-commit заблокирует коммит.
 - Переменные окружения (`VITE_*`) объявляй в `src/app/declarations/vite/client.d.ts` и добавляй в `.env.example`; наличие обязательных проверяй в `vite.config.ts` (через `loadEnv`), а не в коде приложения: там ошибка дала бы пустую страницу. `.env` не хранится в репозитории: на свежем клоне скопируй `.env.example` в `.env`.
-- Версию Node.js проверяет `devEngines.runtime` в `package.json`: с `onFail: error` pnpm прерывает установку на версии вне `^26.0.0` (поле для среды разработки; `engines` описывает требования к потребителям пакета). `engineStrict` в `pnpm-workspace.yaml` делает то же для `engines.node` зависимостей. Обновляя Node.js, меняй вместе `.nvmrc`, `devEngines.runtime.version`, мажорную версию `@types/node`, образ `node:26-alpine` и `pnpm runtime set node 26` в `.gitlab-ci.yml`.
+- Версию Node.js проверяет `devEngines.runtime` в `package.json`: с `onFail: error` pnpm прерывает установку на версии вне `^26.0.0` (поле для среды разработки; `engines` описывает требования к потребителям пакета). `engineStrict` в `pnpm-workspace.yaml` делает то же для `engines.node` зависимостей. Обновляя Node.js, меняй вместе `.nvmrc`, мажорную версию `@types/node`, `devEngines.runtime.version`, образ `node:26-alpine` и `pnpm runtime set node 26` в `.gitlab-ci.yml`.
 - CI — GitHub Actions (`.github/workflows/ci.yml`) и GitLab (`.gitlab-ci.yml`) с одинаковыми проверками: меняя одну конфигурацию, меняй и другую. Обновляя `playwright`, меняй и тег образа `mcr.microsoft.com/playwright` в задании `test` GitLab на ту же версию: в образе только браузеры своей версии (в GitHub Actions браузер ставит `pnpm run browsers:install`). Действия GitHub закреплены по SHA коммита с тегом в комментарии; обновляя действие вручную, бери SHA коммита тега (`git ls-remote <репозиторий> 'refs/tags/<тег>*'`).
 - Перед завершением задачи запускай `pnpm run check` (ESLint, Prettier, типы, архитектура, тесты); автоисправление линта и форматирования — `pnpm run check:fix`. Если после `eslint --fix` остались ошибки, форматирование не запускается: исправь их и повтори `pnpm run check:fix`.
+- Исправляя ошибку, сначала добавь тест или правило линтера, которое без исправления падает: так она не вернётся.
 - Сообщения коммитов — по Conventional Commits: `type(scope): subject`, строки до 100 символов (проверяет commitlint).
 - Шаблон заранее настроен для того, что понадобится каждому проекту на его основе, даже если таких файлов пока нет: `.env` и XML в редакторе, JSON5 в ESLint, фикстуры Vitest, browser-тесты (`optimizeDeps.include`). Это не избыточность, не удаляй такие настройки. Исключения сортировки под это правило не подпадают (см. «Сортировка в конфигурациях»).
 - В компонентах React ставь хук рядом с кодом, который его использует: хук вместе с его `useEffect` или обработчиком, следующий хук — ближе к месту использования, а не все хуки в начале компонента. Порядок вызова хуков при этом не должен зависеть от условий (правила хуков React).
@@ -25,7 +26,7 @@
 - Комментарии пиши по-русски, строчными комментариями `//` (в CSS — `/* */`), а не блоками JSDoc. Аннотации типов `/** @type … */` в JS-конфигах — не комментарии, их не убирай.
 - Комментарии и сообщения линтера пишутся безлично: «Ключи сортируются…», «Тест с DOM называется…», а не «сортируем» и не «называй».
 - Каждая настройка в файле конфигурации снабжена комментарием: зачем она нужна или что делает; очевидную группу настроек можно пояснить одним комментарием над ней. Исключения — файлы, формат которых не допускает комментариев (`.env.example`, `.nvmrc`, `package.json`, `tsr.config.json`): поля `package.json` поясняет этот файл (`devEngines` — в «Общем»), остальные — `README.md` и `vite.config.ts`.
-- В `eslint.config.js`, `tsconfig*.json` и `vite.config.ts` помечай «Дополнение:» всё, чего нет в шаблоне Vite React + TypeScript.
+- В `eslint.config.js`, `tsconfig*.json` и `vite.config.ts` помечай «Дополнение:» всё, чего нет в шаблоне Vite React + TypeScript. Если добавлен целый блок, пометка над ним относится и к вложенным настройкам.
 
 ## Тесты (Vitest)
 
@@ -82,7 +83,7 @@ test('shows error when loading fails', async ({ worker }) => {
 ## Сортировка в конфигурациях
 
 - Ключи объектов, union-типы и другие конструкции JS/TS сортирует Perfectionist, импорты — `@ianvs/prettier-plugin-sort-imports`, классы Tailwind — `prettier-plugin-tailwindcss`; их вручную не переставляй.
-- Порядок ключей и значений массивов в JSON и YAML, а также массивов из литералов в `*.config.{js,ts}` проверяет ESLint (`jsonc/sort-*`, `yml/sort-*`, `perfectionist/sort-arrays`). После правки конфигурации запускай `pnpm run lint` (исправление — `pnpm run lint:fix`).
+- Порядок ключей и значений массивов в JSON и YAML, а также массивов из литералов в `*.config.{js,ts}` проверяет ESLint (`jsonc/sort-*`, `perfectionist/sort-arrays`, `yml/sort-*`). После правки конфигурации запускай `pnpm run lint` (исправление — `pnpm run lint:fix`).
 - Места, где порядок задан не алфавитом, перечислены в `eslint.config.js` с причинами: `lint-staged.config.js`, массивы `extends`, `importOrder`, `plugins`, `setupFiles`, массивы `compilerOptions.paths`, верхний уровень `package.json`, блоки `compilerOptions` и команды `before_script` и `script` в `.gitlab-ci.yml`. Исключение есть только для того, что уже есть в проекте (даже если в массиве пока один элемент): новое место добавляй в исключения вместе с ним (не заранее и не отключением правила, иначе `pnpm run lint:fix` молча переставит элементы), а исключение для удалённого места убирай.
 - Комментарии разрешены только в `*.json5`, `*.jsonc`, `.vscode/*.json` и `tsconfig*.json` (в JSON5 разрешён и остальной его синтаксис); остальные JSON (`package.json`, `tsr.config.json`) читаются как строгий JSON.
 - Остальное автоматически не проверяется, держи его по алфавиту сам: массивы с вызовами функций, объектами, переменными или шаблонными строками в JS/TS-конфигах (если порядок в них не важен), массивы объектов в JSON (например, `references` в `tsconfig.json`), ключи `.editorconfig`, строки `.gitignore` и `.prettierignore`. Добавляя элемент, ставь его на место по алфавиту, а не в конец.
@@ -103,7 +104,7 @@ test('shows error when loading fails', async ({ worker }) => {
 
 Структура и стиль согласованы с ui-kit — библиотекой компонентов того же автора. Различия, которые задаёт назначение или стек, остаются, не переноси их:
 
-- ESLint, Prettier, Steiger, husky и lint-staged вместо Vite+ (Oxlint, Oxfmt); имена скриптов — по инструменту (`format`, а не `fmt`); порядок ключей проверяет ESLint, а не ручное соглашение.
+- ESLint, husky, lint-staged, Prettier и Steiger вместо Vite+ (Oxfmt, Oxlint); имена скриптов — по инструменту (`format`, а не `fmt`); порядок ключей проверяет ESLint, а не ручное соглашение.
 - Feature-Sliced Design вместо atomic design; комментарии `//` без JSDoc и без обязательного типа результата функций: у приложения нет публичного API, документацию из JSDoc ничто не строит.
 - tsconfig из шаблона Vite: `moduleResolution: bundler` и импорты без расширений, `strict` по умолчанию TypeScript 6, `noUnusedLocals` и `noUnusedParameters`.
 - `AGENTS.md` (открытый формат для разных агентов) и `CLAUDE.md` с импортом, а не правила `.claude/rules`; скиллы зависимостей — и в `.agents/skills`.
