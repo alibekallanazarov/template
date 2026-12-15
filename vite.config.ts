@@ -37,7 +37,8 @@ export default defineConfig(({ mode }) => {
                 name: 'react-vendor',
                 // Более высокий приоритет назначает совпавшим модулям группу React раньше общей vendor-группы.
                 priority: 20,
-                // Совпадение ограничено пакетами react и react-dom, без пакетов с похожим префиксом.
+                // Совпадение ограничено пакетами react и react-dom, без пакетов с похожим префиксом. Их зависимости
+                // (scheduler) попадают в группу вместе с ними: includeDependenciesRecursively по умолчанию true.
                 test: /node_modules[\\/]react(?:-dom)?(?:[\\/]|$)/,
               },
               // Общий vendor-чанк — зависимости из node_modules, нужные при первой загрузке страницы.
