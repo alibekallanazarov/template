@@ -9,7 +9,7 @@
 - Код раскладывается по слоям Feature-Sliced Design (`app`, `pages`, `widgets`, `features`, `entities`, `shared`; `src/mocks` — моки для тестов, вне слоёв), импорты из других слоёв — через алиас `~/`. Архитектуру проверяет `pnpm run arch:check`.
 - `src/app/router/generatedRouteTree.ts` не правь вручную: его генерирует `pnpm run routes:generate` (входит в `pnpm run types:check`). После изменения маршрутов добавляй его в коммит, иначе pre-commit заблокирует коммит.
 - `eslint.config.js` собирает группы правил из `tooling/eslint/` (код, тесты, JSON и YAML, совместимость с Prettier), `vite.config.ts` — крупные блоки `build` и `test` из `tooling/vite/`; небольшие настройки остаются в корневом файле. Новую группу правил или крупный блок выноси туда же отдельным модулем.
-- Переменные окружения (`VITE_*`) объявляй в `src/app/declarations/vite/client.d.ts` и добавляй в `.env.example`; наличие обязательных проверяй в `vite.config.ts` (через `loadEnv`), а не в коде приложения: там ошибка дала бы пустую страницу. `.env` не хранится в репозитории: на свежем клоне скопируй `.env.example` в `.env`.
+- Переменные окружения (`VITE_*`) объявляй в `src/app/declarations/vite/client.d.ts` и добавляй в `.env.example` и в таблицу переменных в `README.md`; наличие обязательных проверяй в `vite.config.ts` (через `loadEnv`), а не в коде приложения: там ошибка дала бы пустую страницу. `.env` не хранится в репозитории: на свежем клоне скопируй `.env.example` в `.env`.
 - Версию Node.js проверяет `devEngines.runtime` в `package.json`: с `onFail: error` pnpm прерывает установку на версии вне `^26.0.0` (поле для среды разработки; `engines` описывает требования к потребителям пакета). `engineStrict` в `pnpm-workspace.yaml` делает то же для `engines.node` зависимостей. Обновляя Node.js, меняй вместе `.nvmrc`, мажорную версию `@types/node`, `devEngines.runtime.version`, образ `node:26-alpine` и `pnpm runtime set node 26` в `.gitlab-ci.yml`.
 - `@tanstack/router-core` стоит в `devDependencies` только ради скилла `router-core` (см. `pnpm-workspace.yaml`). Обновляя `@tanstack/react-router`, ставь `@tanstack/router-core` той версии, от которой он зависит: иначе скилл может описывать другую версию, а в `node_modules` окажутся две копии пакета.
 - CI — GitHub Actions (`.github/workflows/ci.yml`) и GitLab (`.gitlab-ci.yml`) с одинаковыми проверками: меняя одну конфигурацию, меняй и другую. Обновляя `playwright`, меняй и тег образа `mcr.microsoft.com/playwright` в задании `test` GitLab на ту же версию: в образе только браузеры своей версии (в GitHub Actions браузер ставит `pnpm run browsers:install`). Действия GitHub закреплены по SHA коммита с тегом в комментарии; их обновляет Dependabot (`.github/dependabot.yml`). Обновляя действие вручную, бери SHA коммита тега (`git ls-remote <репозиторий> 'refs/tags/<тег>*'`, строка `^{}` у аннотированного тега).
@@ -27,7 +27,7 @@
 
 - Комментарии пиши по-русски, строчными комментариями `//` (в CSS — `/* */`), а не блоками JSDoc. Аннотации типов `/** @type … */` в JS-конфигах — не комментарии, их не убирай.
 - Комментарии и сообщения линтера пишутся безлично: «Ключи сортируются…», «Тест с DOM называется…», а не «сортируем» и не «называй».
-- Каждая настройка в файле конфигурации снабжена комментарием: зачем она нужна или что делает; очевидную группу настроек можно пояснить одним комментарием над ней. Исключения — файлы, формат которых не допускает комментариев (`.env.example`, `.nvmrc`, `package.json`, `tsr.config.json`): поля `package.json` поясняет этот файл (`devEngines` — в «Общем»), остальные — `README.md` и `vite.config.ts`.
+- Каждая настройка в файле конфигурации снабжена комментарием: зачем она нужна или что делает; очевидную группу настроек можно пояснить одним комментарием над ней. Исключения — `.env.example`, переменные которого описывает таблица в `README.md`, и файлы, формат которых не допускает комментариев (`.nvmrc`, `package.json`, `tsr.config.json`): поля `package.json` поясняет этот файл (`devEngines` — в «Общем»), остальные — `README.md` и `vite.config.ts`.
 - В `eslint.config.js`, модулях `tooling/`, `tsconfig*.json` и `vite.config.ts` помечай «Дополнение:» всё, чего нет в шаблоне Vite React + TypeScript. Если добавлен целый блок, пометка над ним относится и к вложенным настройкам.
 
 ## Тесты (Vitest)
@@ -101,7 +101,8 @@ test('shows error when loading fails', async ({ worker }) => {
   - слои FSD — сверху вниз (`app`, `pages`, `widgets`, `features`, `entities`, `shared`), как в `importOrder` и структуре `src/`;
   - состав `pnpm run check` (ESLint, Prettier, типы, архитектура, тесты) и `lint-staged.config.js` (tsc, Steiger, Vitest) — в порядке выполнения;
   - список мест с порядком не по алфавиту в «Сортировке в конфигурациях» — в порядке блоков итоговой конфигурации ESLint (`tooling/eslint/code.js`, затем `tooling/eslint/json-yaml.js`); ключи `package.json` в комментарии `tooling/eslint/json-yaml.js` — в порядке шаблона Vite;
-  - таблица скриптов в `README.md`: установка зависимостей и браузера идёт первой, остальные команды — по алфавиту.
+  - таблица скриптов в `README.md`: установка зависимостей и браузера идёт первой, остальные команды — по алфавиту;
+  - основной вариант и альтернатива к нему в скобках: «`pnpm run test` (или `pnpm exec vitest run <путь>`)».
 
 ## Различия с ui-kit
 
