@@ -1,5 +1,5 @@
 # Конвейер GitLab CI (https://docs.gitlab.com/ci/yaml/). Ключи упорядочены по алфавиту (yml/sort-keys
-# в eslint.config.js): порядок выполнения задают needs и stage, а не расположение заданий в файле.
+# в tooling/eslint/json-yaml.js): порядок выполнения задают needs и stage, а не расположение заданий в файле.
 # Этапы build и test — стандартные этапы GitLab, поэтому stages не объявлен. Задания этапа test не ждут
 # сборку (needs: []) и выполняются параллельно с ней.
 

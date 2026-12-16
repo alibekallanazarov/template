@@ -74,6 +74,8 @@ src/
 
 Слои `features` и `entities` добавляются по мере необходимости. Импорты из других слоёв — через алиас `~/`.
 
+`eslint.config.js` и `vite.config.ts` собираются из модулей в `tooling/eslint/` и `tooling/vite/`.
+
 ## Тесты
 
 - `*.test.ts(x)` выполняются в Node.js без DOM.
