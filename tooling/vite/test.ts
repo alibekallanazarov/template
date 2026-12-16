@@ -1,8 +1,9 @@
 import { playwright } from '@vitest/browser-playwright'
 import { msw } from 'msw/vite'
-import type { TestUserConfig } from 'vitest/config'
+import type { ViteUserConfig } from 'vitest/config'
 
-// Дополнение: блок test — настройки Vitest.
+// Дополнение: блок test — настройки Vitest. Тип — тип поля test конфигурации (vitest/config дописывает его в
+// UserConfig Vite), а не TestUserConfig: тот шире, с опциями CLI (project, shard и т. п.), и пропустил бы их здесь.
 export const test = {
   coverage: {
     // Объявления типов и сгенерированное дерево маршрутов в покрытии не учитываются;
@@ -82,4 +83,4 @@ export const test = {
   unstubEnvs: true,
   // Перед каждым тестом сбрасываются подмены vi.stubGlobal.
   unstubGlobals: true,
-} satisfies TestUserConfig
+} satisfies NonNullable<ViteUserConfig['test']>
