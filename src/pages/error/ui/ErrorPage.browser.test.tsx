@@ -69,6 +69,7 @@ test('shows the error page and reloads the route on retry when the loader fails'
   const screen = await renderRoute({ component: LoaderData, loader: fetchGreeting })
 
   await expect.element(screen.getByRole('heading', { name: 'Something went wrong' })).toBeVisible()
+
   await screen.getByRole('button', { name: 'Try again' }).click()
 
   await expect.element(screen.getByText('Loaded')).toBeVisible()
@@ -79,6 +80,7 @@ test('loads a failed suspense query again on retry', async ({ worker }) => {
   const screen = await renderRoute({ component: Greeting })
 
   await expect.element(screen.getByRole('heading', { name: 'Something went wrong' })).toBeVisible()
+
   await screen.getByRole('button', { name: 'Try again' }).click()
 
   await expect.element(screen.getByText('Hello')).toBeVisible()
@@ -92,6 +94,7 @@ test('retries from the keyboard', async ({ worker }) => {
 
   await userEvent.tab()
   await expect.element(retryButton).toHaveFocus()
+
   await userEvent.keyboard('{Enter}')
 
   await expect.element(screen.getByText('Hello')).toBeVisible()

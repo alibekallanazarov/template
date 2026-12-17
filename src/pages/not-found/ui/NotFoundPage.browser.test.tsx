@@ -29,6 +29,7 @@ test('goes to the home page by the link', async () => {
   const screen = await renderUnknownPath()
 
   await expect.element(screen.getByRole('heading', { name: 'Not Found Page' })).toBeVisible()
+
   await screen.getByRole('link', { name: 'Go to home page' }).click()
 
   await expect.element(screen.getByText('Home')).toBeVisible()
@@ -41,6 +42,7 @@ test('goes to the home page from the keyboard', async () => {
 
   await userEvent.tab()
   await expect.element(homeLink).toHaveFocus()
+
   await userEvent.keyboard('{Enter}')
 
   await expect.element(screen.getByText('Home')).toBeVisible()

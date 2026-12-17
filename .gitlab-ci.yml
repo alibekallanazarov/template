@@ -93,7 +93,7 @@ test:
     - npm install --global pnpm@12
     - pnpm config set store-dir .pnpm-store
     - pnpm install
-  # Процент покрытия из строки «All files» текстового отчёта, как для Jest/Istanbul в документации GitLab.
+  # Процент покрытия из строки «All files» текстового отчёта, как для Jest и nyc в документации GitLab.
   coverage: '/All files[^\x7c]*\x7c[^\x7c]*\s+([\d\.]+)/'
   # Версия образа должна совпадать с версией playwright в pnpm-lock.yaml: в образе только браузеры этой версии.
   image: mcr.microsoft.com/playwright:v1.65.1-noble
