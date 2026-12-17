@@ -65,6 +65,11 @@ export const tests = defineConfig([
           object: 'vi',
           property: 'unstubAllGlobals',
         },
+        // Сброс отдельного мока: тот же сброс перед каждым тестом. Историю до действия заменяет число вызовов,
+        // запомненное перед ним.
+        { message: 'Историю вызовов моков очищает mockReset в tooling/vite/test.ts.', property: 'mockClear' },
+        { message: 'Реализации моков сбрасывает mockReset в tooling/vite/test.ts.', property: 'mockReset' },
+        { message: 'Шпионы восстанавливает restoreMocks в tooling/vite/test.ts.', property: 'mockRestore' },
       ],
     },
   },

@@ -41,25 +41,26 @@ pnpm run dev           # http://localhost:3000
 
 Скрипты запускаются через `pnpm run`: встроенная команда pnpm с тем же именем перекрыла бы сокращение `pnpm <скрипт>`.
 
-| Команда                     | Что делает                                                                |
-| --------------------------- | ------------------------------------------------------------------------- |
-| `pnpm install`              | Установка зависимостей                                                    |
-| `pnpm run browsers:install` | Установка Chromium для browser-тестов (`pnpm run check` выполняет её сам) |
-| `pnpm run arch:check`       | Проверка архитектуры FSD (Steiger)                                        |
-| `pnpm run build`            | Проверка типов и сборка в `dist`                                          |
-| `pnpm run check`            | Все проверки по очереди: ESLint, Prettier, типы, архитектура, тесты       |
-| `pnpm run check:fix`        | Автоисправление ESLint и форматирование Prettier                          |
-| `pnpm run dev`              | Dev-сервер на порту 3000                                                  |
-| `pnpm run format`           | Форматирование Prettier                                                   |
-| `pnpm run format:check`     | Проверка форматирования Prettier                                          |
-| `pnpm run lint`             | Проверка ESLint                                                           |
-| `pnpm run lint:fix`         | Автоисправление ESLint                                                    |
-| `pnpm run preview`          | Просмотр собранного приложения на порту 3000                              |
-| `pnpm run routes:generate`  | Генерация дерева маршрутов (входит в `pnpm run types:check`)              |
-| `pnpm run test`             | Тесты однократно                                                          |
-| `pnpm run test:coverage`    | Тесты с отчётом покрытия в `coverage`                                     |
-| `pnpm run test:watch`       | Тесты в режиме наблюдения                                                 |
-| `pnpm run types:check`      | Генерация дерева маршрутов и проверка типов                               |
+| Команда                      | Что делает                                                                             |
+| ---------------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm install`               | Установка зависимостей                                                                 |
+| `pnpm run browsers:install`  | Установка Chromium для browser-тестов (`pnpm run check` выполняет её сам)              |
+| `pnpm run arch:check`        | Проверка архитектуры FSD (Steiger)                                                     |
+| `pnpm run build`             | Проверка типов и сборка в `dist`                                                       |
+| `pnpm run check`             | Все проверки по очереди: ESLint, Prettier, типы, архитектура, соглашения, тесты        |
+| `pnpm run check:fix`         | Автоисправление ESLint и форматирование Prettier                                       |
+| `pnpm run conventions:check` | Проверка соглашений, которых не проверяют ESLint и Prettier (`tooling/conventions.ts`) |
+| `pnpm run dev`               | Dev-сервер на порту 3000                                                               |
+| `pnpm run format`            | Форматирование Prettier                                                                |
+| `pnpm run format:check`      | Проверка форматирования Prettier                                                       |
+| `pnpm run lint`              | Проверка ESLint                                                                        |
+| `pnpm run lint:fix`          | Автоисправление ESLint                                                                 |
+| `pnpm run preview`           | Просмотр собранного приложения на порту 3000                                           |
+| `pnpm run routes:generate`   | Генерация дерева маршрутов (входит в `pnpm run types:check`)                           |
+| `pnpm run test`              | Тесты однократно                                                                       |
+| `pnpm run test:coverage`     | Тесты с отчётом покрытия в `coverage`                                                  |
+| `pnpm run test:watch`        | Тесты в режиме наблюдения                                                              |
+| `pnpm run types:check`       | Генерация дерева маршрутов и проверка типов                                            |
 
 ## Структура
 
@@ -74,7 +75,7 @@ src/
 
 Слои `features` и `entities` добавляются по мере необходимости. Импорты из других слоёв — через алиас `~/`.
 
-`eslint.config.js` и `vite.config.ts` собираются из модулей в `tooling/eslint/` и `tooling/vite/`.
+`eslint.config.js` и `vite.config.ts` собираются из модулей в `tooling/eslint/` и `tooling/vite/`; `tooling/conventions.ts` проверяет соглашения, которых не проверяют ESLint и Prettier.
 
 ## Тесты
 

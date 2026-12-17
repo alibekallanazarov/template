@@ -58,13 +58,21 @@ default:
   # Settings → CI/CD → General pipelines → Auto-cancel redundant pipelines).
   interruptible: true
 
-# Линтинг, форматирование и архитектура FSD; проверку типов выполняет build.
+# Линтинг, форматирование, архитектура FSD и соглашения (tooling/conventions.ts); проверку типов выполняет build.
 lint:
+  # tooling/conventions.ts берёт список файлов из git, а в образе pnpm его нет: образ и установка — как у commitlint.
+  before_script:
+    - apk add --no-cache git
+    - npm install --global pnpm@12
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install
+  image: node:26-alpine
   needs: []
   script:
     - pnpm run lint
     - pnpm run format:check
     - pnpm run arch:check
+    - pnpm run conventions:check
   stage: test
 
 # Unit- и browser-тесты с покрытием. Отчёт JUnit показывает упавшие тесты в merge request,

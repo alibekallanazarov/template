@@ -40,6 +40,7 @@
     // Неиспользуемые параметры функций — ошибка.
     "noUnusedParameters": true
   },
-  // Конфигурация Vite проверяется отдельно от браузерного кода. Дополнение: и её блоки из tooling/vite.
-  "include": ["tooling/vite", "vite.config.ts"]
+  // Конфигурация Vite проверяется отдельно от браузерного кода. Дополнение: и её блоки из tooling/vite, а также
+  // проверка соглашений tooling/conventions.ts, она тоже выполняется в Node.js.
+  "include": ["tooling/conventions.ts", "tooling/vite", "vite.config.ts"]
 }
