@@ -8,7 +8,6 @@ import { useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 // Показывается в корне, как NotFoundPage, поэтому и разметка как у неё.
 export function ErrorPage({ error }: Readonly<ErrorComponentProps>) {
   const queryErrorResetBoundary = useQueryErrorResetBoundary()
-
   // Ошибки запросов сбрасываются сразу при показе страницы, а не по кнопке: иначе useSuspenseQuery
   // при следующем рендере, в том числе после ухода на другую страницу, снова выбросил бы ошибку из кеша.
   useEffect(() => {

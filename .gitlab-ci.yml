@@ -99,7 +99,7 @@ test:
   image: mcr.microsoft.com/playwright:v1.65.1-noble
   needs: []
   script:
-    - pnpm run test:coverage --reporter=default --reporter=junit --coverage.reporter=text --coverage.reporter=cobertura
+    - pnpm run test:coverage --reporter=default --reporter=junit --coverage.reporter=cobertura --coverage.reporter=text
   stage: test
   variables:
     # Тесты не обращаются к настоящему API (запросы перехватывает MSW), но vite.config.ts требует переменную.
