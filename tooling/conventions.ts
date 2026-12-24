@@ -145,10 +145,11 @@ const checkGitlabImages = (node: string | undefined): void => {
   }
 }
 
-// Версии, которые обновляются вместе (AGENTS.md, «Общее»): мажорная версия Node.js в .nvmrc, @types/node,
+// Версии, которые обновляются вместе (AGENTS.md, «Общее»): мажорная версия Node.js в .nvmrc, README.md, @types/node,
 // devEngines.runtime и образах CI; @tanstack/router-core — той версии, от которой зависит @tanstack/react-router.
 const checkVersions = (): void => {
   const node = major(read('.nvmrc'))
+  compare('README.md', 'мажорная версия Node.js', /Node\.js (\d+)/.exec(read('README.md'))?.[1], node)
   compare('package.json', 'мажорная версия @types/node', major(pkg.devDependencies['@types/node']), node)
   compare('package.json', 'мажорная версия devEngines.runtime', major(pkg.devEngines.runtime.version), node)
   if (existsSync('.gitlab-ci.yml')) {
