@@ -71,8 +71,9 @@ const checkInstructionSize = (): void => {
 }
 
 // Ссылки в документации: путь в обратных кавычках, который начинается с отслеживаемого элемента корня (AGENTS.md,
-// src/, tooling/…), существует, а pnpm run называет скрипт из package.json. Шаблоны и заполнители (<имя>, *, …, {}) не
-// проверяются, как и разделы о файлах другого проекта, которых здесь нет намеренно.
+// src/, tooling/…) или с каталога в src/ (pages/, shared/…), существует, а pnpm run называет скрипт из package.json.
+// Шаблоны и заполнители (<имя>, *, …, {}) не проверяются, как и разделы о файлах другого проекта, которых здесь нет
+// намеренно.
 const FOREIGN_SECTIONS = new Set(['## Отличия от шаблона'])
 // Файлы и каталоги из списка выше: файл, который git игнорирует (локальный или созданный установкой), ссылкой не
 // считается, иначе проверка зависела бы от машины. Новый файл, ещё не добавленный в git, считается: без коммита его
@@ -80,11 +81,12 @@ const FOREIGN_SECTIONS = new Set(['## Отличия от шаблона'])
 const tracked = new Set(
   files.flatMap((file) => file.split('/').map((_, index, parts) => parts.slice(0, index + 1).join('/'))),
 )
-const roots = new Set(files.map((file) => file.split('/')[0]))
+const isTracked = (target: string): boolean => tracked.has(target) || tracked.has(`src/${target}`)
 const checkLine = (at: string, line: string): void => {
   for (const [, token = ''] of line.matchAll(/`([^`\s]+)`/g)) {
     const target = token.replace(/\/$/, '')
-    if (!/[<>*…{}$]/.test(target) && roots.has(target.split('/')[0]) && !tracked.has(target)) {
+    const [root = ''] = target.split('/')
+    if (!/[<>*…{}$]/.test(target) && isTracked(root) && !isTracked(target)) {
       report('links', at, `нет файла или каталога ${target}`)
     }
   }

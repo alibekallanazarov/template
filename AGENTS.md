@@ -40,7 +40,7 @@
 - Запускай тесты командой `pnpm run test` (или `pnpm exec vitest run <путь>`): она выполняет их один раз. `pnpm run test:watch` оставляет Vitest в режиме наблюдения — для работы человека, не агента.
 - `pnpm run test` не устанавливает браузер: если browser-тесты падают из-за отсутствующего Chromium, выполни `pnpm run browsers:install` (`pnpm run check` делает это сам).
 - Тест лежит рядом с тестируемым файлом. Образец стиля — `src/shared/lib/classNames.test.ts`.
-- `*.test.{ts,tsx}` выполняется в Node.js без DOM. Тест, которому нужен DOM, называй `*.browser.test.{ts,tsx}`: он выполняется в настоящем Chromium (Browser Mode), jsdom и Testing Library в проекте нет.
+- `*.test.{ts,tsx}` выполняется в Node.js без DOM. Тест, которому нужен DOM (в том числе `localStorage`), называй `*.browser.test.{ts,tsx}`: он выполняется в настоящем Chromium (Browser Mode), jsdom и Testing Library в проекте нет.
 - Настройки одного проекта Vitest (`browser`, `unit`) задавай в нём, а не на верхнем уровне `test` в `tooling/vite/test.ts`: проекты наследуют верхний уровень (`extends` по умолчанию `true`).
 
 ### Как писать тесты
@@ -108,7 +108,7 @@ test('shows error when loading fails', async ({ worker }) => {
 - `README.md` — разделы шаблона приложения («Быстрый старт», «Переменные окружения», «Тесты»), а не «Использование» библиотеки.
 - `.nvmrc` (файл nvm), а не `.node-version`: в CI версию Node.js задают `devEngines.runtime` (её берёт `pnpm/setup`), а в `.gitlab-ci.yml` — `pnpm runtime set` и образы заданий, а файл нужен менеджеру версий на машине разработчика.
 - GitLab CI вместе с GitHub Actions; задания CI параллельные, и новый запуск отменяет старый и в `main`: публикации из CI нет.
-- В pre-commit — проверка типов, архитектуры и связанных тестов: unit- и browser-тесты шаблона быстрые.
+- В pre-commit запускаются и связанные тесты (unit- и browser-тесты шаблона быстрые), а типы и архитектура проверяются во всём проекте, а не только в файлах коммита.
 - Названия тестов — по-английски, как в примерах Vitest.
 - Тесты с DOM идут в настоящем Chromium (Browser Mode), unit-тесты — в Node.js без DOM, а не в jsdom с Testing Library: у приложения нет историй Storybook, которые проверяли бы компоненты в браузере, поэтому браузерные тесты пишутся сами. Скриншоты `page.screenshot()` сохраняются в `.vitest/screenshots` (`screenshotDirectory`), а не рядом с эталонами `toMatchScreenshot`.
 - Между тестами сбрасывается больше, чем в ui-kit: ещё `mockReset` (реализации `vi.fn` в фабриках `vi.mock`), `unstubEnvs` (`vi.stubEnv` подменяет `import.meta.env`: `DEV` и переменные `VITE_*`) и таймеры (`vitest.setup.ts`). Ручной сброс запрещён, как в ui-kit (`no-restricted-properties`).
