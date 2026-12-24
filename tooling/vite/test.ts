@@ -35,7 +35,15 @@ export const test = {
       // vitest-browser-react указан явно: setup-файл импортирует только vitest-browser-react/pure,
       // а render из основного входа нужен почти каждому тесту.
       optimizeDeps: {
-        include: ['@tanstack/react-router', 'clsx', 'tailwind-merge', 'vitest-browser-react'],
+        include: [
+          '@tanstack/react-query-devtools',
+          '@tanstack/react-router',
+          '@tanstack/react-router-devtools',
+          'axios',
+          'clsx',
+          'tailwind-merge',
+          'vitest-browser-react',
+        ],
       },
       // Скрипт Service Worker для MSW отдаётся браузеру без копии в public,
       // поэтому в сборку приложения он не попадает.
