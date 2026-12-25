@@ -45,15 +45,20 @@ function LoaderData() {
   return <p>Loaded</p>
 }
 
+function OtherPage() {
+  return <p>Other</p>
+}
+
 // ErrorPage у корневого маршрута, как в приложении (src/app/routes/__root.tsx): ошибка дочернего маршрута
 // поднимается к нему.
-async function renderRoute(options: { component?: RouteComponent; loader?: () => Promise<string> }) {
+async function renderRoute(
+  options: { component?: RouteComponent; loader?: () => Promise<string> },
+  history = createMemoryHistory(),
+) {
   const rootRoute = createRootRoute({ errorComponent: ErrorPage })
   const indexRoute = createRoute({ ...options, getParentRoute: () => rootRoute, path: '/' })
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routeTree: rootRoute.addChildren([indexRoute]),
-  })
+  const otherRoute = createRoute({ component: OtherPage, getParentRoute: () => rootRoute, path: '/other' })
+  const router = createRouter({ history, routeTree: rootRoute.addChildren([indexRoute, otherRoute]) })
   // retry: false — ошибка запроса сразу доходит до страницы ошибки.
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
@@ -82,6 +87,20 @@ test('loads a failed suspense query again on retry', async ({ worker }) => {
   await expect.element(screen.getByRole('heading', { name: 'Something went wrong' })).toBeVisible()
 
   await screen.getByRole('button', { name: 'Try again' }).click()
+
+  await expect.element(screen.getByText('Hello')).toBeVisible()
+})
+
+// Кнопку повтора не нажимали: ошибка из кеша запроса не должна встретить пользователя снова.
+test('loads a failed suspense query again after leaving the page', async ({ worker }) => {
+  failFirstRequest(worker)
+  const history = createMemoryHistory()
+  const screen = await renderRoute({ component: Greeting }, history)
+  await expect.element(screen.getByRole('heading', { name: 'Something went wrong' })).toBeVisible()
+
+  history.push('/other')
+  await expect.element(screen.getByText('Other')).toBeVisible()
+  history.back()
 
   await expect.element(screen.getByText('Hello')).toBeVisible()
 })
