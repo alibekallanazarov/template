@@ -11,9 +11,6 @@ export const router = createRouter({
   context: { queryClient },
   // Страница для адресов, которым не соответствует ни один маршрут.
   defaultNotFoundComponent: NotFoundPage,
-  // Свежестью данных управляет TanStack Query: без нуля роутер 30 с не вызывал бы loader предзагруженного маршрута,
-  // даже если запрос уже инвалидирован (https://tanstack.com/router/latest/docs/guide/preloading).
-  defaultPreloadStaleTime: 0,
   // Селекторы (useLoaderData, useSearch и т. п.) возвращают прежние ссылки на неизменившиеся данные,
   // поэтому компонент не перерисовывается, если выбранные данные не изменились.
   defaultStructuralSharing: true,

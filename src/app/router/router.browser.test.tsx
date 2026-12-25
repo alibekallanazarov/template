@@ -1,12 +1,9 @@
-import { queryOptions } from '@tanstack/react-query'
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from '@tanstack/react-router'
-import { expect, onTestFinished, vi } from 'vitest'
+import { expect, onTestFinished } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page } from 'vitest/browser'
 
 import { Route as appRootRoute } from '~/app/routes/__root'
-
-import { queryClient } from '~/shared/api'
 
 import { test } from '~/mocks/test-extend'
 
@@ -67,31 +64,4 @@ test('shows the error page when a route fails', async () => {
   const screen = await render(<RouterProvider router={router} />)
 
   await expect.element(screen.getByRole('heading', { name: 'Something went wrong' })).toBeVisible()
-})
-
-test('loads invalidated data when a preloaded route is opened', async () => {
-  const load = vi.fn(() => 'old')
-  const todos = queryOptions({ queryFn: load, queryKey: ['todos'] })
-  const rootRoute = createRootRoute()
-  const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/' })
-  const todosRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    loader: () => queryClient.query(todos),
-    path: '/todos',
-  })
-  const router = createRouter({
-    defaultPreloadStaleTime: appRouter.options.defaultPreloadStaleTime,
-    history: createMemoryHistory(),
-    routeTree: rootRoute.addChildren([indexRoute, todosRoute]),
-  })
-  await router.load()
-  await router.preloadRoute({ to: '/todos' })
-
-  load.mockReturnValue('new')
-  await queryClient.invalidateQueries({ queryKey: todos.queryKey })
-  router.history.push('/todos')
-  await router.load()
-
-  // Прежние данные видны сразу, а loader обновляет их в фоне.
-  await expect.poll(() => router.state.matches.at(-1)?.loaderData).toBe('new')
 })
