@@ -1,7 +1,8 @@
 import { queryOptions } from '@tanstack/react-query'
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from '@tanstack/react-router'
-import { expect, vi } from 'vitest'
+import { expect, onTestFinished, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { page } from 'vitest/browser'
 
 import { Route as appRootRoute } from '~/app/routes/__root'
 
@@ -11,15 +12,43 @@ import { test } from '~/mocks/test-extend'
 
 import { router as appRouter } from './router'
 
+function renderApp(path = '/') {
+  const router = createRouter({ ...appRouter.options, history: createMemoryHistory({ initialEntries: [path] }) })
+
+  return render(<RouterProvider router={router} />)
+}
+
 // Страницы 404 и ошибки проверяются рядом с ними; здесь — что приложение их подключает: настройки берутся из роутера
 // и корневого маршрута приложения.
 test.for(['/unknown', '/sign-in/unknown'])('shows only the not found page for %s', async (path) => {
-  const router = createRouter({ ...appRouter.options, history: createMemoryHistory({ initialEntries: [path] }) })
-  const screen = await render(<RouterProvider router={router} />)
+  const screen = await renderApp(path)
 
   await expect.element(screen.getByRole('heading', { name: 'Not Found Page' })).toBeVisible()
   // Адрес внутри группы маршрутов показывает 404 в корне, без макета группы.
   await expect.element(screen.getByRole('banner')).not.toBeInTheDocument()
+})
+
+test.for([
+  { heading: 'Home Page', path: '/' },
+  { heading: 'Sign In Page', path: '/sign-in' },
+])('shows $heading inside its layout for $path', async ({ heading, path }) => {
+  const screen = await renderApp(path)
+
+  await expect.element(screen.getByRole('main').getByRole('heading', { name: heading })).toBeVisible()
+  await expect.element(screen.getByRole('banner')).toBeVisible()
+})
+
+test('leaves most of a narrow screen to the page, not to the sidebar', async () => {
+  await page.viewport(320, 640)
+  onTestFinished(async () => {
+    await page.viewport(414, 896)
+  })
+  const screen = await renderApp()
+  await expect.element(screen.getByRole('heading', { name: 'Home Page' })).toBeVisible()
+
+  const widthOf = (role: 'complementary' | 'main') => screen.getByRole(role).element().getBoundingClientRect().width
+
+  expect(widthOf('main')).toBeGreaterThan(widthOf('complementary'))
 })
 
 test('shows the error page when a route fails', async () => {
