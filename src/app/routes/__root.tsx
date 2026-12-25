@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext } from '@tanstack/react-router'
 
-import { RootErrorLayout, RootLayout } from '~/app/layouts'
+import { RootErrorLayout, RootLayout } from '~/app/layouts/RootLayout'
 
 // Контекст роутера, доступный в beforeLoad и loader всех маршрутов; значения передаёт createRouter({ context }).
 interface RouterContext {

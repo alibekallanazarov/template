@@ -50,8 +50,17 @@ export const code = defineConfig([
       'arrow-body-style': 'error',
       // Дополнение: строгое сравнение (=== и !==): нестрогое неявно приводит типы.
       eqeqeq: 'error',
-      // Дополнение: встроенные модули Node.js — только с префиксом node: (см. nodeProtocolImports).
-      'no-restricted-imports': ['error', { paths: nodeProtocolImports }],
+      // Дополнение: встроенные модули Node.js — только с префиксом node: (см. nodeProtocolImports), а макеты — из
+      // своих файлов: через общий index.ts корневой маршрут загружал бы при запуске макеты всех групп.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...nodeProtocolImports,
+            { message: 'Макет импортируется из своего файла, а не через index.ts.', name: '~/app/layouts' },
+          ],
+        },
+      ],
       // Дополнение: ключ из литерала пишется без квадратных скобок: { a: 1 }, а не { ['a']: 1 }.
       'no-useless-computed-key': 'error',
       // Дополнение: переменные объявляются через const и let, а не var (в TS это включает и typescript-eslint).
