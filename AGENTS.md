@@ -109,7 +109,7 @@ test('shows error when loading fails', async ({ worker }) => {
 - `.nvmrc` (файл nvm), а не `.node-version`: в CI версию Node.js задают `devEngines.runtime` (её берёт `pnpm/setup`), а в `.gitlab-ci.yml` — `pnpm runtime set` и образы заданий, а файл нужен менеджеру версий на машине разработчика.
 - GitLab CI вместе с GitHub Actions; задания CI параллельные, и новый запуск отменяет старый и в `main`: публикации из CI нет.
 - В pre-commit запускаются и связанные тесты (unit- и browser-тесты шаблона быстрые), а типы и архитектура проверяются во всём проекте, а не только в файлах коммита.
-- Названия тестов — по-английски, как в примерах Vitest.
+- Тесты объявляет `test` с названием по-английски, как в примерах Vitest, а не `it` с названием по-русски.
 - Тесты с DOM идут в настоящем Chromium (Browser Mode), unit-тесты — в Node.js без DOM, а не в jsdom с Testing Library: у приложения нет историй Storybook, которые проверяли бы компоненты в браузере, поэтому браузерные тесты пишутся сами. Скриншоты `page.screenshot()` сохраняются в `.vitest/screenshots` (`screenshotDirectory`), а не рядом с эталонами `toMatchScreenshot`.
 - Между тестами сбрасывается больше, чем в ui-kit: ещё `mockReset` (реализации `vi.fn` в фабриках `vi.mock`), `unstubEnvs` (`vi.stubEnv` подменяет `import.meta.env`: `DEV` и переменные `VITE_*`) и таймеры (`vitest.setup.ts`). Ручной сброс запрещён, как в ui-kit (`no-restricted-properties`).
 - Порога покрытия нет: 100% подходит библиотеке небольших компонентов, а экраны приложения проверяются по сценариям пользователя, а не по каждой строке; `pnpm run test:coverage` показывает непокрытое. GitHub Actions покрытие не собирает (причина — в `ci.yml`).
